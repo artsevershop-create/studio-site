@@ -226,7 +226,7 @@ h1 .red{color:#FF3B45;text-shadow:0 0 60px rgba(255,59,69,.35)}
 .how input{position:absolute;opacity:0;width:1px;height:1px}
 .how span{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border:1.5px solid rgba(255,255,255,.3);cursor:pointer;transform:skewX(var(--sk));transition:background-color .2s,color .2s}
 .how input:checked+span{background:#fff;color:var(--ink);border-color:#fff}.how input:focus-visible+span{outline:3px solid #69B4FF;outline-offset:2px}
-.calc-tag{display:flex;align-items:center;gap:14px;padding:12px 14px 12px 18px;background:rgba(59,227,176,.12);border:1px solid rgba(59,227,176,.5)}
+.calc-tag[hidden]{display:none}.mbar.away{transform:translateY(110%)!important}.calc-tag{display:flex;align-items:center;gap:14px;padding:12px 14px 12px 18px;background:rgba(59,227,176,.12);border:1px solid rgba(59,227,176,.5)}
 .calc-tag span{font-size:14px;color:#B9F5DF;flex:none}.calc-tag b{font:600 16px/1.4 var(--f-text);flex:1;min-width:0}
 .calc-tag button{width:40px;height:40px;font-size:24px;line-height:1;color:#fff}
 .calc-tag.pulse{animation:tag 1.2s var(--e-smooth)}@keyframes tag{30%{background:rgba(59,227,176,.35)}}
@@ -263,3 +263,31 @@ h1 .red{color:#FF3B45;text-shadow:0 0 60px rgba(255,59,69,.35)}
   .case{padding-block:calc(var(--cut) + 34px) calc(var(--cut) + 30px)}.case .txt{font-size:16px}
 }
 @media (max-width:420px){.dev .cap{max-width:86%;padding:10px 14px}.band b{font-size:18px;padding:0 14px}.st{padding:18px 16px}.tot{font-size:44px}}
+/* согласие, ловушка, ответ формы */
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+.agree{display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.45;color:#D3DEEF;cursor:pointer}
+.agree input{flex:none;appearance:none;width:24px;height:24px;margin-top:1px;border:1.5px solid rgba(255,255,255,.45);cursor:pointer;transition:background-color .2s,border-color .2s}
+.agree input:checked{background:#E01825 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M4 9.5l3.2 3L14 5.5' fill='none' stroke='%23fff' stroke-width='2.2'/%3E%3C/svg%3E") center/80% no-repeat;border-color:#E01825}
+.agree input:focus-visible{outline:3px solid #69B4FF;outline-offset:2px}.agree a{color:#fff}.agree.bad{color:#FFB2B6}.agree.bad input{border-color:#FF8A90}
+.lead-f .btn[disabled]{opacity:.6;pointer-events:none}
+.done{padding:26px 24px;background:rgba(59,227,176,.1);border:1px solid rgba(59,227,176,.5)}.done .ok{font:700 30px/1.1 var(--f-display);text-transform:uppercase;color:#3BE3B0;margin-bottom:10px}.done p{line-height:1.5;margin-bottom:16px}.done a{color:#fff}
+.lead-f.is-done>:not(.done){display:none}
+/* стрелка наверх с кольцом прокрутки */
+.up{position:fixed;right:22px;bottom:22px;z-index:90;display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#04122B;color:#fff;box-shadow:0 14px 30px -12px rgba(0,0,0,.55);opacity:0;visibility:hidden;transform:translateY(16px) scale(.9);transition:opacity .35s,visibility .35s,transform .45s var(--e-smooth),background-color .25s}
+.up.on{opacity:1;visibility:visible;transform:none}.up:hover{background:#E01825}.up:focus-visible{outline:3px solid #69B4FF;outline-offset:3px}
+.up svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .35s var(--e-smooth)}.up:hover svg{transform:translateY(-3px)}
+.up .ring{position:absolute;inset:-3px;border-radius:50%;background:conic-gradient(#E01825 calc(var(--p,0)*1turn),rgba(255,255,255,.18) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px))}
+@media (max-width:900px){.up{right:14px;bottom:calc(84px + env(safe-area-inset-bottom));width:50px;height:50px}.mbar.away~.up,.up.low{bottom:calc(16px + env(safe-area-inset-bottom))}}
+/* подвал */
+.ftr{padding:clamp(46px,5vw,70px) 0 34px}.ftr .wrap{display:grid;gap:30px}
+.ftr-top{display:flex;flex-wrap:wrap;gap:22px 48px;align-items:center;justify-content:space-between;padding-bottom:28px;border-bottom:1px solid rgba(255,255,255,.14)}
+.ftr-logo{display:inline-flex;align-items:center;min-height:48px;font:700 clamp(22px,2vw,30px)/1 var(--f-display);text-transform:uppercase;color:#fff;text-decoration:none;transform:skewX(var(--sk))}
+.ftr nav{display:flex;flex-wrap:wrap;gap:6px 26px}.ftr nav a,.ftr-c a,.ftr-bot a{color:#D3DEEF;text-decoration:none;min-height:44px;display:inline-flex;align-items:center;transition:color .2s}.ftr a:hover{color:#fff}
+.ftr-c{display:flex;flex-wrap:wrap;gap:4px 24px;font-weight:600}.ftr-c a{color:#fff}
+.ftr-bot{display:flex;flex-wrap:wrap;gap:6px 30px;font-size:14px;align-items:center}
+@media (max-width:900px){.ftr{padding-bottom:calc(100px + env(safe-area-inset-bottom))}}
+/* страница политики */
+.pol{background:#F3F6FA}.pol main{max-width:860px;padding-block:40px 90px}.pol-back{display:inline-flex;min-height:48px;align-items:center;color:var(--red);font-weight:600;text-decoration:none}
+.pol h1{font-size:clamp(28px,8.6vw,72px);overflow-wrap:anywhere;margin:20px 0 18px;transform:skewX(var(--sk))}.pol section{padding:24px 0;border-top:1px solid rgba(10,20,40,.14)}
+.pol h2{display:flex;gap:14px;align-items:baseline;font:700 clamp(22px,2.4vw,30px)/1.1 var(--f-display);text-transform:uppercase;transform:none;margin-bottom:10px}.pol h2 .num{color:var(--red);font-size:.75em}
+.pol section p{font-size:17px;line-height:1.6;max-width:44em}.pol a{color:var(--red)}.upd{margin-top:30px;color:var(--muted);font-size:15px}

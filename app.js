@@ -123,17 +123,43 @@
       setTimeout(function () { tag.classList.remove('pulse'); void tag.offsetWidth; tag.classList.add('pulse'); f.elements['Компания'].focus({ preventScroll: true }); }, MOVE ? 900 : 0); });
   }
 
-  /* ---- заявка: проверка, письмо, копия текста ---- */
+  /* ---- нижняя панель телефона не закрывает калькулятор и форму ---- */
+  var mb = $('.mbar'); if (mb) { var inF = {}; ['#calc', '#contact'].forEach(function (s) { var el = $(s); if (el) K.onView(el, function (v) { inF[s] = v; mb.classList.toggle('away', inF['#calc'] || inF['#contact']); }, { rootMargin: '-30% 0px -30% 0px' }); }); }
+
+  /* ---- стрелка наверх: появляется после первого экрана, кольцо = доля прочитанного ---- */
+  var up = $('.up');
+  if (up) { var ut = false, uu = function () { ut = false; var m = root.scrollHeight - innerHeight, y = scrollY; up.classList.toggle('on', y > innerHeight * .9); up.style.setProperty('--p', m > 0 ? (y / m).toFixed(3) : 0); if (mb) up.classList.toggle('low', !mb.classList.contains('on') || mb.classList.contains('away')); };
+    addEventListener('scroll', function () { if (!ut) { ut = true; requestAnimationFrame(uu); } }, { passive: true }); uu();
+    up.addEventListener('click', function (e) { e.preventDefault(); if (K.lenis) K.lenis.scrollTo(0, { duration: 1.4 }); else scrollTo({ top: 0, behavior: MOVE ? 'smooth' : 'auto' }); setTimeout(function () { (d.querySelector('.hdr a') || up).focus({ preventScroll: true }); }, 900); }); }
+
+  /* ---- заявка: проверка, отправка в CRM, запасной путь через почту ---- */
   var lf = $('#f');
   if (lf) {
     var clr = $('[data-calc-clear]', lf); if (clr) clr.addEventListener('click', function () { lf.elements['Расчёт'].value = ''; $('[data-calc-tag]', lf).hidden = true; });
     $$('.fl :is(input,textarea)', lf).forEach(function (x) { x.addEventListener('input', function () { x.parentNode.classList.remove('bad'); }); });
-    lf.addEventListener('submit', function (e) { e.preventDefault(); var bad = $$('[required]', lf).filter(function (x) { return !x.value.trim(); });
-      bad.forEach(function (x) { x.parentNode.classList.add('bad'); }); if (bad.length) { bad[0].focus(); $('.hint', lf).textContent = 'Заполните отмеченные поля: компания, имя и контакт.'; return; }
-      var t = [], n = ''; new FormData(lf).forEach(function (v, k) { if (String(v).trim()) t.push(k + ': ' + v); if (k === 'Компания') n = v; });
-      var body = t.join('\n'), sent = $('.sent', lf); $('[data-letter]', sent).textContent = body; sent.hidden = false; sent.focus({ preventScroll: true });
-      $('.hint', lf).textContent = 'Открываем почту с готовым письмом.';
-      location.href = 'mailto:info@фонарев.рф?subject=' + encodeURIComponent('Сайт для ' + n) + '&body=' + encodeURIComponent(body); });
+    var T0 = Date.now(), LEAD = 'https://crm.xn--80aei4aeoy.xn--p1ai/lead.php', hint = $('.hint', lf), sb = $('button.btn:not([data-copy]):not([data-again])', lf), ag = lf.elements.agree;
+    ag.addEventListener('change', function () { ag.parentNode.classList.remove('bad'); });
+    // запасной путь, если сервер заявок недоступен: письмо из почты посетителя
+    function viaMail(body, n) { var sent = $('.sent', lf); $('[data-letter]', sent).textContent = body; sent.hidden = false; sent.focus({ preventScroll: true }); hint.textContent = 'Открываем почту с готовым письмом.';
+      location.href = 'mailto:info@фонарев.рф?subject=' + encodeURIComponent('Сайт для ' + n) + '&body=' + encodeURIComponent(body); }
+    lf.addEventListener('submit', function (e) { e.preventDefault(); var bad = $$('.fl [required]', lf).filter(function (x) { return !x.value.trim(); });
+      bad.forEach(function (x) { x.parentNode.classList.add('bad'); }); if (!ag.checked) ag.parentNode.classList.add('bad');
+      if (bad.length || !ag.checked) { (bad[0] || ag).focus(); hint.textContent = bad.length ? 'Заполните отмеченные поля: компания, имя и контакт.' : 'Отметьте согласие на обработку данных.'; return; }
+      var el = lf.elements, v = function (k) { return (el[k] && el[k].value || '').trim(); };
+      var t = [], n = v('Компания'); new FormData(lf).forEach(function (x, k) { if (k !== 'agree' && k !== 'hp' && String(x).trim()) t.push(k + ': ' + x); });
+      var data = { company: n, name: v('Имя'), contact: v('Контакт'), site: v('Сайт'), reply: (lf.querySelector('input[name="Ответ"]:checked') || {}).value || '', task: v('Задача'), calc: v('Расчёт'), consent: true, hp: v('hp'), page: location.href.split('#')[0], ts: T0 };
+      sb.disabled = true; $('span', sb).textContent = 'Отправляем…'; hint.textContent = '';
+      var ctl = window.AbortController ? new AbortController() : null, tm = setTimeout(function () { if (ctl) ctl.abort(); }, 12000);
+      fetch(LEAD, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data), signal: ctl && ctl.signal })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok && j.ok, j: j, st: r.status }; }); })
+        .then(function (r) { clearTimeout(tm);
+          if (r.ok) { lf.classList.add('is-done'); var dn = $('.done', lf); dn.hidden = false; dn.focus({ preventScroll: true }); return; }
+          if (r.st >= 400 && r.st < 500 && r.j.error) { hint.textContent = r.j.error; return; }
+          throw 0; })
+        .catch(function () { clearTimeout(tm); viaMail(t.join('\n'), n); })
+        .then(function () { sb.disabled = false; $('span', sb).textContent = 'Отправить заявку'; }); });
+    var again = $('[data-again]', lf); if (again) again.addEventListener('click', function () { lf.reset(); lf.classList.remove('is-done'); $('.done', lf).hidden = true; $('[data-calc-tag]', lf).hidden = true; T0 = Date.now(); el0(); });
+    function el0() { lf.elements.Компания.focus(); }
     var cp = $('[data-copy]', lf); if (cp) cp.addEventListener('click', function () { var tx = $('[data-letter]', lf).textContent, ok = function () { $('span', cp).textContent = 'Скопировано'; };
       if (navigator.clipboard) navigator.clipboard.writeText(tx).then(ok, function () {}); });
   }
