@@ -21,6 +21,120 @@
   /* ---- что входит в цену ---- */
   var info = $('.info'); if (info) { $$('li', info).forEach(function (x, i) { x.style.setProperty('--n', i); }); K.onView(info, function (v) { if (v) info.classList.add('in'); }, { threshold: .2 }); }
 
-  /* ---- письмо ---- */
-  $('#f').addEventListener('submit', function (e) { e.preventDefault(); var t = [], n = ''; new FormData(e.target).forEach(function (v, k) { if (String(v).trim()) t.push(k + ': ' + v); if (k === 'Компания') n = v; }); $('.hint').textContent = 'Открываем почту. Если не открылась, напишите на artsevershop@gmail.com'; location.href = 'mailto:artsevershop@gmail.com?subject=' + encodeURIComponent('Сайт для ' + n) + '&body=' + encodeURIComponent(t.join('\n')); });
+  var root = d.documentElement, MOVE = !K.REDUCED, ru = function (n) { return Math.round(n).toLocaleString('ru-RU'); };
+
+  /* ---- сияние в hero: ленты синусов, курсор сдвигает свет ---- */
+  var cv = $('.aurora');
+  if (cv) {
+    // рисуем в 1/6 размера: браузер растягивает холст и сам размывает ленты в мягкое сияние
+    var cx = cv.getContext('2d'), W = 0, H = 0, dpr = 1 / 6, mx = .7, my = .3, tmx = .7, tmy = .3, weak = 1;
+    var size = function () { W = cv.clientWidth; H = cv.clientHeight; cv.width = Math.ceil(W * dpr); cv.height = Math.ceil(H * dpr); weak = W < 700 ? .55 : 1; };
+    size(); addEventListener('resize', size);
+    if (K.FINE) cv.parentNode.addEventListener('pointermove', function (e) { var r = cv.getBoundingClientRect(); tmx = (e.clientX - r.left) / r.width; tmy = (e.clientY - r.top) / r.height; });
+    var BANDS = [[.30, 150, 'rgba(59,227,176,', .5, 0], [.42, 120, 'rgba(70,170,255,', .38, 2], [.22, 90, 'rgba(150,120,255,', .26, 4]];
+    K.raf(cv, function (t) {
+      t /= 1000; mx += (tmx - mx) * .04; my += (tmy - my) * .04;
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
+      cx.globalCompositeOperation = 'lighter';
+      BANDS.forEach(function (b) {
+        var y0 = H * (b[0] * (W < 700 ? .7 : 1) + (my - .3) * .12), amp = b[1], step = W / 60;
+        for (var x = -step; x < W + step; x += step) {
+          var k = x / W, y = y0 + Math.sin(k * 5 + t * .35 + b[4]) * amp * .45 + Math.sin(k * 11 - t * .5 + b[4]) * amp * .18 - (1 - Math.abs(k - mx)) * 60;
+          var hgt = amp * (1.1 + .5 * Math.sin(k * 7 + t * .6 + b[4])), a = weak * b[3] * (.45 + .55 * Math.max(0, 1 - Math.abs(k - mx) * 1.4));
+          var g = cx.createLinearGradient(0, y - hgt, 0, y); g.addColorStop(0, b[2] + '0)'); g.addColorStop(.75, b[2] + a * .5 + ')'); g.addColorStop(1, b[2] + a + ')');
+          cx.fillStyle = g; cx.fillRect(x, y - hgt, step + 1, hgt);
+        }
+      });
+      cx.globalCompositeOperation = 'source-over';
+    }, 30);
+  }
+
+  /* ---- экран концепций: смена кадров и наклон ---- */
+  var dv = $('.dev');
+  if (dv) {
+    var di = $$('img', dv), dc = 0, dt = 0, dvis = true, capB = $('.cap b', dv), capS = $('.cap span', dv), url = $('.url b', dv);
+    var show = function (i) { di.forEach(function (x) { x.classList.remove('prev'); }); di[dc].classList.add('prev'); di[dc].classList.remove('on'); di[i].classList.add('on'); dc = i; capB.textContent = url.textContent = di[i].dataset.t; capS.textContent = di[i].dataset.c; dv.classList.remove('flash'); void dv.offsetWidth; dv.classList.add('flash'); };
+    var cyc = function () { clearTimeout(dt); if (!dvis || !MOVE || K.still) return; dt = setTimeout(function () { var n = (dc + 1) % di.length; di[n].loading = 'eager'; show(n); cyc(); }, 3400); };
+    K.onView(dv, function (v) { dvis = v; cyc(); }); d.addEventListener('kit:still', cyc);
+    if (K.FINE && MOVE) { dv.addEventListener('pointermove', function (e) { var r = dv.getBoundingClientRect(); dv.style.setProperty('--ry', ((e.clientX - r.left) / r.width - .5) * 14 + 'deg'); dv.style.setProperty('--rx', -((e.clientY - r.top) / r.height - .5) * 10 + 'deg'); }); dv.addEventListener('pointerleave', function () { dv.style.removeProperty('--ry'); dv.style.removeProperty('--rx'); }); }
+  }
+
+  /* ---- бегущая строка: быстрее при прокрутке ---- */
+  var bt = $('.band-t');
+  if (bt && MOVE) { var bx = 0, bv = 0, ly = scrollY, half = 0, bon = true;
+    K.onView(bt, function (v) { bon = v; });
+    (function loop() { requestAnimationFrame(loop); var y = scrollY; bv += (Math.abs(y - ly) * .25 - bv) * .1; ly = y; if (!bon || K.still) return; half = half || bt.scrollWidth / 2; bx -= .6 + Math.min(bv, 14); if (-bx >= half) bx += half; bt.style.transform = 'translate3d(' + bx.toFixed(1) + 'px,0,0)'; })(); }
+
+  /* ---- каталог: вкладки и листание на телефоне ---- */
+  var tabs = $$('.tabs [role=tab]');
+  function track(p) { var g = $('.sp-g', p), cs = $$('.cd', g), pos = $('[data-pos]', p), ar = $$('.arr button', p);
+    cs.forEach(function (c, i) { c.style.setProperty('--k', Math.min(i, 8)); });
+    var cur = function () { var w = cs[0].offsetWidth + 14; return Math.min(cs.length - 1, Math.round(g.scrollLeft / w)); };
+    var upd = function () { var i = g.scrollWidth > g.clientWidth + 4 ? cur() : 0; pos.textContent = i + 1; ar[0].disabled = i <= 0; ar[1].disabled = i >= cs.length - 1; };
+    g.addEventListener('scroll', function () { requestAnimationFrame(upd); }, { passive: true });
+    ar.forEach(function (b) { b.addEventListener('click', function () { var i = Math.max(0, Math.min(cs.length - 1, cur() + +b.dataset.dir)); g.scrollTo({ left: cs[i].offsetLeft - cs[0].offsetLeft, behavior: MOVE ? 'smooth' : 'auto' }); }); });
+    upd(); p._upd = upd; }
+  $$('.sp').forEach(track);
+  function pick(t, focus) { tabs.forEach(function (x) { var on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; var p = d.getElementById(x.getAttribute('aria-controls')); p.classList.toggle('on', on); if (on) { $('.sp-g', p).scrollLeft = 0; p._upd(); } });
+    if (focus) t.focus(); t.scrollIntoView({ block: 'nearest', inline: 'center', behavior: MOVE ? 'smooth' : 'auto' }); }
+  tabs.forEach(function (t, i) { t.addEventListener('click', function () { pick(t); });
+    t.addEventListener('keydown', function (e) { var n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (n) { e.preventDefault(); pick(tabs[(i + n + tabs.length) % tabs.length], true); } else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); pick(tabs[e.key === 'Home' ? 0 : tabs.length - 1], true); } }); });
+
+  /* ---- подсветка карточек за курсором ---- */
+  if (K.FINE) $$('.cd').forEach(function (c) { c.addEventListener('pointermove', function (e) { var r = $('.im', c).getBoundingClientRect(); c.style.setProperty('--mx', e.clientX - r.left + 'px'); c.style.setProperty('--my', e.clientY - r.top + 'px'); }); });
+
+  /* ---- курсор с подписью и прогресс чтения ---- */
+  var cu = $('.cur'), pr = $('.prog');
+  if (cu && K.FINE && MOVE) { var lab = $('span', cu), px = -100, py = -100, qx = -100, qy = -100;
+    addEventListener('pointermove', function (e) { px = e.clientX; py = e.clientY; var a = e.target.closest && e.target.closest('[data-cursor]'); cu.classList.toggle('lab', !!a); if (a) lab.textContent = a.dataset.cursor; }, { passive: true });
+    d.addEventListener('pointerleave', function () { cu.classList.add('off'); }); d.addEventListener('pointerenter', function () { cu.classList.remove('off'); });
+    (function loop() { requestAnimationFrame(loop); qx += (px - qx) * .22; qy += (py - qy) * .22; cu.style.transform = 'translate3d(' + qx.toFixed(1) + 'px,' + qy.toFixed(1) + 'px,0)'; })(); }
+  if (pr) { var pt = false; addEventListener('scroll', function () { if (pt) return; pt = true; requestAnimationFrame(function () { pt = false; var m = root.scrollHeight - innerHeight; pr.style.transform = 'scaleX(' + (m > 0 ? scrollY / m : 0) + ')'; }); }, { passive: true }); }
+
+  /* ---- калькулятор: модель часов из КП (src/price.cjs, est) ---- */
+  var cs = $('#calc'), cf = $('#cf'), last = '';
+  if (cs && cf) {
+    var RATE = +cs.dataset.rate, FIX = +cs.dataset.fix, rng = $('input[type=range]', cf), outp = $('output', cf), sumEl = $('[data-sum]', cs), verd = $('[data-verdict]', cs), parts = $('[data-parts]', cs), hEl = $('[data-hrs]', cs), crmBox = $('[data-crm]', cs), shown = 0, anim = 0;
+    var count = function (to) { cancelAnimationFrame(anim); var from = shown, t0 = performance.now(); shown = to;
+      if (!MOVE) { sumEl.innerHTML = '<small>от</small>' + ru(to) + '&nbsp;₽'; return; }
+      (function s(t) { var p = Math.min(1, (t - t0) / 650), v = from + (to - from) * (1 - Math.pow(1 - p, 3)); sumEl.innerHTML = '<small>≈</small>' + ru(Math.round(v / 1000) * 1000) + '&nbsp;₽'; if (p < 1) anim = requestAnimationFrame(s); })(t0); };
+    var calcRun = function () {
+      var ty = $('input[name=type]:checked', cf), crm = ty.value === 'crm';
+      cs.classList.toggle('is-crm', crm); crmBox.hidden = !crm;
+      if (crm) { cancelAnimationFrame(anim); shown = 0; sumEl.textContent = 'По задаче'; verd.textContent = 'Цену назовём после короткого разговора: CRM зависит от ваших процессов.'; verd.classList.remove('over'); parts.innerHTML = ''; hEl.parentNode.hidden = true; last = 'CRM под задачу, цена после разговора'; return; }
+      hEl.parentNode.hidden = false;
+      var p = +rng.value, t = +ty.dataset.t, s = +$('input[name=s]:checked', cf).value, e = $('input[name=e]', cf).checked, fs = $$('input[name=f]:checked', cf);
+      var f = fs.reduce(function (a, x) { return a + +x.dataset.h; }, 0);
+      var g = [['Аналитика и структура', 14 + p * .25], ['Дизайн', 26 + t * 4.5], ['Вёрстка и motion', 22 + t * 5], ['Фирменный интерактив', [0, 14, 24, 38][s]], ['Функции', f], ['Перенос контента', p * .55], ['SEO, 152‑ФЗ, доступность', 16 + (e ? 18 : 0)], ['Тест и запуск', 22]];
+      var h = Math.round(g.reduce(function (a, x) { return a + x[1]; }, 0)), cost = Math.round(h * RATE / 10000) * 10000, mx = Math.max.apply(0, g.map(function (x) { return x[1]; }));
+      rng.style.setProperty('--v', (p - 5) / 195 * 100 + '%'); outp.textContent = p;
+      count(cost); hEl.textContent = ru(h);
+      parts.innerHTML = g.filter(function (x) { return x[1] > 0; }).map(function (x) { return '<li><span>' + x[0] + '</span><span class="num">' + Math.round(x[1]) + ' ч</span><i style="--w:' + (x[1] / mx * 100).toFixed(1) + '%"></i></li>'; }).join('');
+      var fit = cost <= FIX; verd.classList.toggle('over', !fit);
+      verd.innerHTML = fit ? 'Укладывается в&nbsp;' + ru(FIX) + '&nbsp;₽ по&nbsp;акции до&nbsp;конца 2026&nbsp;года' : 'По&nbsp;акции за&nbsp;' + ru(FIX) + '&nbsp;₽ сделаем первую очередь, остальное после запуска';
+      last = $('b', ty.nextElementSibling).textContent + ', ' + p + ' стр., анимация «' + $('b', $('input[name=s]:checked', cf).nextElementSibling).textContent + '»' + (fs.length ? ', ' + fs.map(function (x) { return x.value.toLowerCase(); }).join(', ') : '') + (e ? ', версия для слабовидящих' : '') + ' — около ' + ru(cost) + ' ₽ (' + h + ' ч)';
+    };
+    cf.addEventListener('input', function (e) { if (e.target.name === 'type' && +e.target.dataset.p) { rng.value = e.target.dataset.p; } calcRun(); if (e.target.type !== 'range') { sumEl.classList.remove('bump'); void sumEl.offsetWidth; sumEl.classList.add('bump'); } });
+    calcRun();
+    cf.addEventListener('submit', function (e) { e.preventDefault(); var f = $('#f'), tag = $('[data-calc-tag]', f);
+      f.elements['Расчёт'].value = last; $('[data-calc-sum]', tag).textContent = last; tag.hidden = false;
+      var ta = f.elements['Задача']; if (!ta.value.trim()) ta.value = 'Хотим обсудить сайт по расчёту выше.';
+      var go = $('#contact'); if (K.lenis) K.lenis.scrollTo(go, { offset: -70 }); else go.scrollIntoView({ behavior: MOVE ? 'smooth' : 'auto' });
+      setTimeout(function () { tag.classList.remove('pulse'); void tag.offsetWidth; tag.classList.add('pulse'); f.elements['Компания'].focus({ preventScroll: true }); }, MOVE ? 900 : 0); });
+  }
+
+  /* ---- заявка: проверка, письмо, копия текста ---- */
+  var lf = $('#f');
+  if (lf) {
+    var clr = $('[data-calc-clear]', lf); if (clr) clr.addEventListener('click', function () { lf.elements['Расчёт'].value = ''; $('[data-calc-tag]', lf).hidden = true; });
+    $$('.fl :is(input,textarea)', lf).forEach(function (x) { x.addEventListener('input', function () { x.parentNode.classList.remove('bad'); }); });
+    lf.addEventListener('submit', function (e) { e.preventDefault(); var bad = $$('[required]', lf).filter(function (x) { return !x.value.trim(); });
+      bad.forEach(function (x) { x.parentNode.classList.add('bad'); }); if (bad.length) { bad[0].focus(); $('.hint', lf).textContent = 'Заполните отмеченные поля: компания, имя и контакт.'; return; }
+      var t = [], n = ''; new FormData(lf).forEach(function (v, k) { if (String(v).trim()) t.push(k + ': ' + v); if (k === 'Компания') n = v; });
+      var body = t.join('\n'), sent = $('.sent', lf); $('[data-letter]', sent).textContent = body; sent.hidden = false; sent.focus({ preventScroll: true });
+      $('.hint', lf).textContent = 'Открываем почту с готовым письмом.';
+      location.href = 'mailto:info@фонарев.рф?subject=' + encodeURIComponent('Сайт для ' + n) + '&body=' + encodeURIComponent(body); });
+    var cp = $('[data-copy]', lf); if (cp) cp.addEventListener('click', function () { var tx = $('[data-letter]', lf).textContent, ok = function () { $('span', cp).textContent = 'Скопировано'; };
+      if (navigator.clipboard) navigator.clipboard.writeText(tx).then(ok, function () {}); });
+  }
 })();
