@@ -78,7 +78,7 @@
   function pick(t, focus) { tabs.forEach(function (x) { var on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; var p = d.getElementById(x.getAttribute('aria-controls')); p.classList.toggle('on', on); if (on) { $('.sp-g', p).scrollLeft = 0; p._upd(); } });
     if (focus) t.focus(); t.scrollIntoView({ block: 'nearest', inline: 'center', behavior: MOVE ? 'smooth' : 'auto' }); }
   tabs.forEach(function (t, i) { t.addEventListener('click', function () { pick(t); });
-    t.addEventListener('keydown', function (e) { var n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (n) { e.preventDefault(); pick(tabs[(i + n + tabs.length) % tabs.length], true); } else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); pick(tabs[e.key === 'Home' ? 0 : tabs.length - 1], true); } }); });
+    t.addEventListener('keydown', function (e) { var n = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key]; if (n) { e.preventDefault(); pick(tabs[(i + n + tabs.length) % tabs.length], true); } else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); pick(tabs[e.key === 'Home' ? 0 : tabs.length - 1], true); } }); });
 
   /* ---- подсветка карточек за курсором ---- */
   if (K.FINE) $$('.cd').forEach(function (c) { c.addEventListener('pointermove', function (e) { var r = $('.im', c).getBoundingClientRect(); c.style.setProperty('--mx', e.clientX - r.left + 'px'); c.style.setProperty('--my', e.clientY - r.top + 'px'); }); });
@@ -86,6 +86,7 @@
   /* ---- курсор с подписью и прогресс чтения ---- */
   var cu = $('.cur'), pr = $('.prog');
   if (cu && K.FINE && MOVE) { var lab = $('span', cu), px = -100, py = -100, qx = -100, qy = -100;
+    addEventListener('pointerdown', function () { cu.classList.add('press'); }, { passive: true }); addEventListener('pointerup', function () { cu.classList.remove('press'); }, { passive: true });
     addEventListener('pointermove', function (e) { px = e.clientX; py = e.clientY; var a = e.target.closest && e.target.closest('[data-cursor]'); cu.classList.toggle('lab', !!a); if (a) lab.textContent = a.dataset.cursor; }, { passive: true });
     d.addEventListener('pointerleave', function () { cu.classList.add('off'); }); d.addEventListener('pointerenter', function () { cu.classList.remove('off'); });
     (function loop() { requestAnimationFrame(loop); qx += (px - qx) * .22; qy += (py - qy) * .22; cu.style.transform = 'translate3d(' + qx.toFixed(1) + 'px,' + qy.toFixed(1) + 'px,0)'; })(); }
