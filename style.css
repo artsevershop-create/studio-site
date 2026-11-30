@@ -322,3 +322,12 @@ h1 .red{color:#FF3B45;text-shadow:0 0 60px rgba(255,59,69,.35)}
 
 @media (max-width:1000px){.cat-g{grid-template-columns:minmax(0,1fr)}.cat-g .tabs{position:static;flex-direction:row;flex-wrap:nowrap}.cat-g .tabs button{width:auto;min-height:48px;border:1.5px solid var(--ink);border-left-width:1.5px;transform:skewX(var(--sk));padding:0 16px;background:transparent;color:var(--ink)}.cat-g .tabs button>*{transform:skewX(8deg)}.cat-g .tabs button[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}.cat-g .tabs b{margin-left:0}.tabs svg{width:22px;height:22px}}
 @media (max-width:900px){.cat-c .sp-g{grid-template-columns:minmax(0,1fr)}.cat-c .sp-h{display:grid;position:static}.cat-c .arr{display:flex}}
+
+/* креатив: сияние, курсор-значок, оттенок сферы */
+.hero::before{opacity:calc(.45 + var(--sky,0) * .55)}
+.cat{position:relative;isolation:isolate}
+.cat::before{content:"";position:absolute;inset:0;z-index:-1;background-color:var(--tint,#E8EFF7);-webkit-mask:linear-gradient(transparent,#000 35%);mask:linear-gradient(transparent,#000 35%);transition:background-color .9s var(--e-smooth)}
+.cur span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.cur em{font-style:normal}
+.cur .ci{display:none;width:28px;height:28px;fill:none;stroke:#000;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cur.has-ico .ci{display:block}
