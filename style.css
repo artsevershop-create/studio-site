@@ -291,3 +291,7 @@ h1 .red{color:#FF3B45;text-shadow:0 0 60px rgba(255,59,69,.35)}
 .pol h1{font-size:clamp(28px,8.6vw,72px);overflow-wrap:anywhere;margin:20px 0 18px;transform:skewX(var(--sk))}.pol section{padding:24px 0;border-top:1px solid rgba(10,20,40,.14)}
 .pol h2{display:flex;gap:14px;align-items:baseline;font:700 clamp(22px,2.4vw,30px)/1.1 var(--f-display);text-transform:uppercase;transform:none;margin-bottom:10px}.pol h2 .num{color:var(--red);font-size:.75em}
 .pol section p{font-size:17px;line-height:1.6;max-width:44em}.pol a{color:var(--red)}.upd{margin-top:30px;color:var(--muted);font-size:15px}
+/* плашка cookie */
+.ck{position:fixed;left:16px;bottom:16px;z-index:130;max-width:460px;padding:18px 20px;background:#04122B;color:#D3DEEF;font-size:15px;line-height:1.45;box-shadow:0 24px 50px -20px rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.14)}
+.ck a{color:#fff}.ck-b{display:flex;gap:10px;margin-top:14px}.ck .btn{min-height:46px;padding:.6em 1.3em;flex:1;--accent:#E01825;--accent-h:#fff}.ck .btn:not(.btn--ghost):hover{color:#C1121C}.ck .btn--ghost{color:#fff}
+@media (max-width:900px){.ck{left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));max-width:none}}

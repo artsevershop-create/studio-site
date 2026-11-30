@@ -132,6 +132,17 @@
     addEventListener('scroll', function () { if (!ut) { ut = true; requestAnimationFrame(uu); } }, { passive: true }); uu();
     up.addEventListener('click', function (e) { e.preventDefault(); if (K.lenis) K.lenis.scrollTo(0, { duration: 1.4 }); else scrollTo({ top: 0, behavior: MOVE ? 'smooth' : 'auto' }); setTimeout(function () { (d.querySelector('.hdr a') || up).focus({ preventScroll: true }); }, 900); }); }
 
+  /* ---- Яндекс Метрика: грузится только после согласия посетителя ---- */
+  var YM = root.getAttribute('data-ym');
+  if (YM) { var ckBox = $('.ck');
+    var loadYM = function () { if (window.ym) return; (function (m, e, t, r, i) { m[i] = m[i] || function () { (m[i].a = m[i].a || []).push(arguments); }; m[i].l = 1 * new Date(); })(window, document, 'script', 'https://mc.yandex.ru/metrika/tag.js', 'ym');
+      var k = document.createElement('script'); k.async = 1; k.src = 'https://mc.yandex.ru/metrika/tag.js'; document.head.appendChild(k);
+      ym(+YM, 'init', { clickmap: true, trackLinks: true, accurateTrackBounce: true, webvisor: false, ecommerce: false }); };
+    var st = null; try { st = localStorage.getItem('ck-ym'); } catch (e) {}
+    if (st === '1') loadYM(); else if (st === null && ckBox) { ckBox.hidden = false; }
+    if (ckBox) $$('[data-ck]', ckBox).forEach(function (b) { b.addEventListener('click', function () { var v = b.dataset.ck === '1' ? '1' : '0'; try { localStorage.setItem('ck-ym', v); } catch (e) {} ckBox.hidden = true; if (v === '1') loadYM(); }); });
+  }
+
   /* ---- заявка: проверка, отправка в CRM, запасной путь через почту ---- */
   var lf = $('#f');
   if (lf) {
