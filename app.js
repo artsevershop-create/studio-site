@@ -115,9 +115,9 @@
       rng.style.setProperty('--v', (p - 5) / 195 * 100 + '%'); outp.textContent = p;
       count(cost); hEl.textContent = ru(h);
       parts.innerHTML = g.filter(function (x) { return x[1] > 0; }).map(function (x) { return '<li><span>' + x[0] + '</span><span class="num">' + Math.round(x[1]) + ' ч</span><i style="--w:' + (x[1] / mx * 100).toFixed(1) + '%"></i></li>'; }).join('');
-      var fit = cost <= FIX; verd.classList.toggle('over', !fit);
-      verd.innerHTML = fit ? 'Цена до&nbsp;' + ru(FIX) + '&nbsp;₽ по&nbsp;акции до&nbsp;конца 2026&nbsp;года' : 'По&nbsp;акции цена до&nbsp;' + ru(FIX) + '&nbsp;₽: сделаем первую очередь, остальное после запуска';
-      last = $('b', ty.nextElementSibling).textContent + ', ' + p + ' стр., анимация «' + $('b', $('input[name=s]:checked', cf).nextElementSibling).textContent + '»' + (fs.length ? ', ' + fs.map(function (x) { return x.value.toLowerCase(); }).join(', ') : '') + (e ? ', версия для слабовидящих' : '') + ' — около ' + ru(cost) + ' ₽ (' + h + ' ч)';
+      var fit = cost <= FIX; verd.classList.remove('over');
+      verd.innerHTML = fit ? 'Цена до&nbsp;' + ru(FIX) + '&nbsp;₽ по&nbsp;акции до&nbsp;конца 2026&nbsp;года' : 'Расчёт по&nbsp;часам — около&nbsp;' + ru(cost) + '&nbsp;₽. По&nbsp;акции до&nbsp;конца 2026&nbsp;года — до&nbsp;' + ru(FIX) + '&nbsp;₽';
+      last = $('b', ty.nextElementSibling).textContent + ', ' + p + ' стр., анимация «' + $('b', $('input[name=s]:checked', cf).nextElementSibling).textContent + '»' + (fs.length ? ', ' + fs.map(function (x) { return x.value.toLowerCase(); }).join(', ') : '') + (e ? ', версия для слабовидящих' : '') + ' — около ' + ru(cost) + ' ₽ (' + h + ' ч), по акции до ' + ru(FIX) + ' ₽';
     };
     cf.addEventListener('input', function (e) { if (e.target.name === 'type' && +e.target.dataset.p) { rng.value = e.target.dataset.p; } calcRun(); if (e.target.type !== 'range') { sumEl.classList.remove('bump'); void sumEl.offsetWidth; sumEl.classList.add('bump'); } });
     calcRun();
